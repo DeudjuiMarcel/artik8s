@@ -9,7 +9,7 @@ stringData:
   POSTGRES_USER: "artik8s"
   POSTGRES_DB: "artik8s"
 data:
-  POSTGRES_PASSWORD: "Q2hhbmdlTW9pX1RwUmV2aXNpb25fMjAyNg=="
+  POSTGRES_PASSWORD: "UTJoaGJtZGxUVzlwWDFSd1VtVjJhWE5wYjI1Zk1qQXlOZ289"
 ---
 # Source: tp-revision/templates/configmap.yaml
 # k8s/02-configmap-app.yaml
@@ -39,9 +39,9 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: manual
+  storageClassName: manual1
   hostPath:
-    path: /mnt/data/postgres-tp
+    path: /mnt/data/postgres-tp-helm
     type: DirectoryOrCreate
 
 
@@ -56,7 +56,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: manual # DOIT correspondre au PV
+  storageClassName: manual1 # DOIT correspondre au PV
   resources:
     requests:
       storage: 2Gi  # DOIT être <= capacité du PV
@@ -358,7 +358,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: backend-read
+    name: test-tp-revision-backend-read
   minReplicas: 2
   maxReplicas: 8
   metrics:

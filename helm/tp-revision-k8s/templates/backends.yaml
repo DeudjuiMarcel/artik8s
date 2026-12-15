@@ -64,7 +64,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: backend-read
+    name: {{ include "tp-revision.fullname" $ }}-backend-read
   minReplicas: {{ $.Values.backendRead.autoscaling.minReplicas }}
   maxReplicas: {{ $.Values.backendRead.autoscaling.maxReplicas }}
   metrics:
