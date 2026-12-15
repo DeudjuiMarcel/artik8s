@@ -1,0 +1,33 @@
+{{- if .Values.ingress.enabled -}}
+# k8s/13-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-artik8s
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /api/write
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "tp-revision.fullname" . }}-backend-write
+                port: { number: 80 }
+          - path: /api/read
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "tp-revision.fullname" . }}-backend-read
+                port: { number: 80 }
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "tp-revision.fullname" . }}-frontend
+                port: { number: 80 }
+{{- end -}}

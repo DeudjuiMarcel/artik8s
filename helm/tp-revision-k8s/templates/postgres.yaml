@@ -1,0 +1,102 @@
+# k8s/05-deployment-postgres.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-postgres
+spec:
+  replicas: 1 # un seul : le volume RWO n'accepte qu'un pod en écriture
+  strategy:
+    type: Recreate # évite 2 pods sur le même volume pendant une mise à jour
+  selector:
+    matchLabels:
+      {{- include "tp-revision.selectorLabels" (dict "root" $ "component" "postgres") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tp-revision.selectorLabels" (dict "root" $ "component" "postgres") | nindent 8 }}
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: {{ include "tp-revision.fullname" . }}-postgres # les 3 variables POSTGRES_* d'un coup
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata # sous-répertoire OBLIGATOIRE
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command:
+                ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: 5432 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "tp-revision.fullname" . }}-postgres-pvc
+
+---
+
+# k8s/06-service-postgres.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-postgres
+spec:
+  type: ClusterIP # jamais NodePort pour une base de données
+  selector:
+        {{- include "tp-revision.selectorLabels" (dict "root" $ "component" "postgres") | nindent 6 }}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+
+---
+
+{{- if .Values.postgres.persistence.enabled}}
+# k8s/03-pv-postgres.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-postgres-pv
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: {{ .Values.postgres.persistence.size }}
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual"}}
+  hostPath:
+    path: {{ .Values.postgres.persistence.hostPath }}
+    type: DirectoryOrCreate
+
+
+---
+
+# k8s/04-pvc-postgres.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual"}} # DOIT correspondre au PV
+  resources:
+    requests:
+      storage: {{ .Values.postgres.persistence.size }}  # DOIT être <= capacité du PV
+
+{{- end -}}

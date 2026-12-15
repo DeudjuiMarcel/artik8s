@@ -1,0 +1,11 @@
+# k8s/02-configmap-app.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tp-revision.fullname" . }}-config
+data:
+  APP_ENV: {{ .Values.config.appEnv }}
+  DB_HOST: {{ printf "%s-postgres" (include "tp-revision.fullname" .) | quote }}
+  DB_PORT: "5432"
+  DB_NAME: "artik8s"
+  PAGE_SIZE: {{ .Values.config.pageSize | quote }}
