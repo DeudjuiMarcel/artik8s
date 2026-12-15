@@ -78,7 +78,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual"}}
+  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual1"}}
   hostPath:
     path: {{ .Values.postgres.persistence.hostPath }}
     type: DirectoryOrCreate
@@ -94,7 +94,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual"}} # DOIT correspondre au PV
+  storageClassName: {{ .Values.postgres.persistence.storageClass | default "manual1"}} # DOIT correspondre au PV
   resources:
     requests:
       storage: {{ .Values.postgres.persistence.size }}  # DOIT être <= capacité du PV

@@ -16,7 +16,7 @@ postgres:
   image: postgres:16-alpine
   database: artik8s
   username: artik8s
-  password: ChangeMoi_TpRevision_2026
+  password: Q2hhbmdlTW9pX1RwUmV2aXNpb25fMjAyNgo=
   existingSecret: "" # si renseigné, le chart NE crée PAS le Secret
   resources:
     requests: { cpu: 100m, memory: 256Mi }
@@ -26,7 +26,7 @@ postgres:
     size: 2Gi
     storageClass: "" # vide = classe par défaut du cluster
     createPV: false # true = crée un PV hostPath (labs mono-nœud)
-    hostPath: /mnt/data/postgres-tp
+    hostPath: /mnt/data/postgres-tp-helm
 
 frontend:
   replicaCount: 2
